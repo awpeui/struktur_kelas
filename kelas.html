@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi & Jadwal Piket Kelas</title>
+    
+    <!-- Import Font 'Poppins' dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Import Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        // Palet Warna "Inside Out"
+                        joy: '#FCE300',      // Kuning Ceria (Joy)
+                        sadness: '#8BB8D4',  // Biru Lembut (Sadness)
+                        anger: '#D93B3B',    // Merah Menyala (Anger)
+                        disgust: '#79C267',  // Hijau Terang (Disgust)
+                        fear: '#A279B9',     // Ungu Gelap (Fear)
+                        dark: '#2D3748',     // Warna text gelap untuk kontras
+                        light: '#F7FAFC'     // Latar belakang terang
+                    },
+                    boxShadow: {
+                        'glow': '0 10px 25px -5px rgba(252, 227, 0, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Class untuk animasi Scroll Reveal menggunakan JS nanti */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Styling Kartu untuk efek Hover */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Styling Garis Pohon Hierarki */
+        .tree-line-vertical {
+            width: 4px;
+            background-color: #CBD5E1; /* Slate 300 */
+            z-index: 0;
+        }
+        .tree-line-horizontal {
+            border-top: 4px solid #CBD5E1;
+            position: relative;
+        }
+        .tree-line-horizontal::before, .tree-line-horizontal::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background-color: #CBD5E1;
+        }
+        .tree-line-horizontal::before { left: 0; }
+        .tree-line-horizontal::after { right: 0; }
+
+        /* Penyesuaian Dark Mode untuk garis hierarki */
+        .dark .tree-line-vertical, 
+        .dark .tree-line-horizontal::before, 
+        .dark .tree-line-horizontal::after {
+            background-color: #475569;
+        }
+        .dark .tree-line-horizontal {
+            border-top-color: #475569;
+        }
+    </style>
+</head>
+<body class="text-dark dark:text-gray-100 bg-slate-50 dark:bg-gray-900 antialiased overflow-x-hidden selection:bg-joy selection:text-dark transition-colors duration-300">
+
+    <!-- Widget Floating: Jam Real-Time & Toggle Dark Mode -->
+    <div class="fixed top-4 right-4 md:top-6 md:right-8 z-50 flex items-center gap-3 md:gap-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 transition-colors">
+        <div class="flex items-center gap-2">
+            <span class="text-lg md:text-xl">📅</span>
+            <span id="live-clock" class="text-xs md:text-sm font-semibold text-gray-800 dark:text-gray-200 font-mono tracking-wide w-[150px] md:w-[170px] text-center">
+                Memuat waktu...
+            </span>
+        </div>
+        <div class="w-px h-5 md:h-6 bg-gray-300 dark:bg-gray-600"></div>
+        <button id="theme-toggle" class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-800 dark:text-gray-200 focus:outline-none" aria-label="Toggle Dark Mode">
+            <span id="icon-moon" class="text-lg md:text-xl block" title="Mode Gelap">🌙</span>
+            <span id="icon-sun" class="text-lg md:text-xl hidden" title="Mode Terang">☀️</span>
+        </button>
+    </div>
+
+    <header class="relative bg-gradient-to-b from-joy to-yellow-100 dark:from-yellow-700 dark:to-gray-900 pt-24 pb-32 px-6 lg:px-12 overflow-hidden transition-colors duration-300">
+        <!-- Dekorasi Background -->
+        <div class="absolute top-[-50px] left-[-50px] w-64 h-64 bg-white opacity-20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-[-50px] right-[-50px] w-80 h-80 bg-orange-300 opacity-20 rounded-full blur-3xl"></div>
+
+        <div class="max-w-6xl mx-auto text-center relative z-10 reveal">
+            <span class="inline-block py-1 px-4 rounded-full bg-white text-yellow-600 font-semibold text-sm mb-4 shadow-sm">
+                Tahun Ajaran 2026/2027
+            </span>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 text-dark dark:text-white tracking-tight leading-tight transition-colors">
+                Struktur Organisasi & <br class="hidden md:block" /> Jadwal Piket Kelas
+            </h1>
+            <p class="text-lg md:text-xl font-medium text-gray-700 dark:text-gray-300 max-w-2xl mx-auto mb-10 transition-colors">
+                "Bersama kita ciptakan suasana kelas yang penuh warna, disiplin, dan harmonis."
+            </p>
+
+            <!-- Tempat (Placeholder) Foto Kelas -->
+            <div class="relative w-full max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-gray-800 card-hover bg-gray-200 dark:bg-gray-800 transition-colors">
+                <!-- Fallback warna solid + teks, atau bisa menggunakan gambar asli jika URL src diubah -->
+                <img src="tripple_t.jpg" 
+                     alt="Foto Kelas" 
+                     class="w-full h-auto object-cover aspect-[21/9] md:aspect-[21/9] dark:opacity-90 transition-opacity">
+            </div>
+        </div>
+        
+        <!-- Gelombang Pemisah ke Bagian Selanjutnya -->
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none z-0">
+            <svg class="relative block w-full h-[50px] md:h-[100px] fill-[#F8FAFC] dark:fill-gray-900 transition-colors duration-300" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.21,189.6,104.14,235.3,92.51,281.42,71.21,321.39,56.44Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <section class="py-20 px-6 lg:px-12 max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 relative inline-block dark:text-white transition-colors">
+                Struktur Organisasi
+                <span class="absolute -bottom-2 left-1/4 w-1/2 h-1 bg-joy rounded-full"></span>
+            </h2>
+            <p class="text-gray-600 dark:text-gray-400 mt-4 transition-colors">Susunan kepengurusan kelas kita tercinta.</p>
+        </div>
+
+        <!-- Wadah Hierarki (Tree Layout) -->
+        <div class="flex flex-col items-center justify-center relative w-full reveal">
+            
+            <!-- WALI KELAS (Level 1) -->
+            <div class="w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-t-4 border-sadness p-5 text-center card-hover relative z-10 transition-colors">
+                <div class="w-16 h-16 rounded-full bg-sadness/20 text-sadness flex items-center justify-center mx-auto mb-3 text-2xl">👨‍🏫</div>
+                <h3 class="font-bold text-lg dark:text-white">Bpk. Ahmad Fauzi</h3>
+                <p class="text-sm font-semibold text-sadness mt-1">Wali Kelas</p>
+            </div>
+
+            <!-- Garis Vertikal -->
+            <div class="tree-line-vertical h-10"></div>
+
+            <!-- KETUA KELAS (Level 2) -->
+            <div class="w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-t-4 border-anger p-5 text-center card-hover relative z-10 transition-colors">
+                <div class="w-16 h-16 rounded-full bg-anger/20 text-anger flex items-center justify-center mx-auto mb-3 text-2xl">👑</div>
+                <h3 class="font-bold text-lg dark:text-white">Raya Hayundha Luhung</h3>
+                <p class="text-sm font-semibold text-anger mt-1">Ketua Kelas</p>
+            </div>
+
+            <!-- Garis Vertikal -->
+            <div class="tree-line-vertical h-10"></div>
+
+            <!-- WAKIL KETUA (Level 3) -->
+            <div class="w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-t-4 border-disgust p-5 text-center card-hover relative z-10 transition-colors">
+                <div class="w-16 h-16 rounded-full bg-disgust/20 text-disgust flex items-center justify-center mx-auto mb-3 text-2xl">⭐</div>
+                <h3 class="font-bold text-lg dark:text-white">Novero</h3>
+                <p class="text-sm font-semibold text-disgust mt-1">Wakil Ketua</p>
+            </div>
+
+            <!-- Cabang ke Sekretaris & Bendahara -->
+            <!-- Batang utama dari Wakil Ketua -->
+            <div class="tree-line-vertical h-8"></div>
+            
+            <!-- 
+               Garis Horizontal Penghubung 
+               Lebar diatur sedemikian rupa:
+               Jarak antar center card adalah: Lebar Card (256px / w-64) + Jarak Gap (32px / gap-8) = 288px 
+            -->
+            <div class="w-[288px] md:w-[320px] tree-line-horizontal h-8"></div>
+
+            <!-- SEKRETARIS & BENDAHARA (Level 4) -->
+            <!-- Jarak antara card ditentukan oleh gap. Agar pas dengan garis, padding/margin diposisikan teliti -->
+            <div class="flex gap-8 md:gap-16 -mt-1 relative z-10">
+                <!-- Sekretaris -->
+                <div class="w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-t-4 border-fear p-5 text-center card-hover transition-colors">
+                    <div class="w-16 h-16 rounded-full bg-fear/20 text-fear flex items-center justify-center mx-auto mb-3 text-2xl">📝</div>
+                    <h3 class="font-bold text-lg dark:text-white">Rina Melati</h3>
+                    <p class="text-sm font-semibold text-fear mt-1">Sekretaris</p>
+                </div>
+                
+                <!-- Bendahara -->
+                <div class="w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-t-4 border-joy p-5 text-center card-hover transition-colors">
+                    <div class="w-16 h-16 rounded-full bg-joy/30 text-yellow-600 flex items-center justify-center mx-auto mb-3 text-2xl">💰</div>
+                    <h3 class="font-bold text-lg dark:text-white">Kevin Sanjaya</h3>
+                    <p class="text-sm font-semibold text-yellow-600 mt-1">Bendahara</p>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <section class="py-20 px-6 lg:px-12 bg-white dark:bg-gray-900 relative transition-colors duration-300">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 relative inline-block dark:text-white transition-colors">
+                    Jadwal Piket
+                    <span class="absolute -bottom-2 left-1/4 w-1/2 h-1 bg-sadness rounded-full"></span>
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 mt-4 transition-colors">Pastikan kebersihan kelas adalah tanggung jawab kita bersama.</p>
+            </div>
+
+            <!-- Grid Layout untuk Kartu Hari -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 reveal">
+                
+                <!-- SENIN - Biru Lembut (Sadness) -->
+                <div class="bg-sadness/10 dark:bg-sadness/20 border-2 border-sadness rounded-3xl p-6 card-hover relative overflow-hidden group transition-colors">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-sadness opacity-10 dark:opacity-20 rounded-bl-full -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                    <div class="flex items-center gap-3 mb-4 border-b-2 border-sadness/30 pb-3">
+                        <span class="text-3xl">🧹</span>
+                        <h3 class="text-xl font-bold text-dark dark:text-white transition-colors">Senin</h3>
+                    </div>
+                    <ul class="space-y-3 text-gray-700 dark:text-gray-200 font-medium z-10 relative transition-colors">
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sadness"></span> Andi R.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sadness"></span> Bela S.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sadness"></span> Caca W.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sadness"></span> Dodi M.</li>
+                    </ul>
+                </div>
+
+                <!-- SELASA - Merah Menyala (Anger) -->
+                <!-- Karena warna merah pekat, kita gunakan opacity rendah untuk background, border merah, agar font tetap terbaca -->
+                <div class="bg-anger/10 dark:bg-anger/20 border-2 border-anger rounded-3xl p-6 card-hover relative overflow-hidden group transition-colors">
+                     <div class="absolute top-0 right-0 w-24 h-24 bg-anger opacity-10 dark:opacity-20 rounded-bl-full -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                    <div class="flex items-center gap-3 mb-4 border-b-2 border-anger/30 pb-3">
+                        <span class="text-3xl">🧽</span>
+                        <h3 class="text-xl font-bold text-dark dark:text-white transition-colors">Selasa</h3>
+                    </div>
+                    <ul class="space-y-3 text-gray-700 dark:text-gray-200 font-medium z-10 relative transition-colors">
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-anger"></span> Eka P.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-anger"></span> Fajar K.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-anger"></span> Gilang R.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-anger"></span> Hani T.</li>
+                    </ul>
+                </div>
+
+                <!-- RABU - Hijau Terang (Disgust) -->
+                <div class="bg-disgust/10 dark:bg-disgust/20 border-2 border-disgust rounded-3xl p-6 card-hover relative overflow-hidden group transition-colors">
+                     <div class="absolute top-0 right-0 w-24 h-24 bg-disgust opacity-10 dark:opacity-20 rounded-bl-full -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                    <div class="flex items-center gap-3 mb-4 border-b-2 border-disgust/30 pb-3">
+                        <span class="text-3xl">🗑️</span>
+                        <h3 class="text-xl font-bold text-dark dark:text-white transition-colors">Rabu</h3>
+                    </div>
+                    <ul class="space-y-3 text-gray-700 dark:text-gray-200 font-medium z-10 relative transition-colors">
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-disgust"></span> Intan S.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-disgust"></span> Joko A.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-disgust"></span> Kiki N.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-disgust"></span> Lita O.</li>
+                    </ul>
+                </div>
+
+                <!-- KAMIS - Ungu Gelap (Fear) -->
+                <div class="bg-fear/10 dark:bg-fear/20 border-2 border-fear rounded-3xl p-6 card-hover relative overflow-hidden group transition-colors">
+                     <div class="absolute top-0 right-0 w-24 h-24 bg-fear opacity-10 dark:opacity-20 rounded-bl-full -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                    <div class="flex items-center gap-3 mb-4 border-b-2 border-fear/30 pb-3">
+                        <span class="text-3xl">🪟</span>
+                        <h3 class="text-xl font-bold text-dark dark:text-white transition-colors">Kamis</h3>
+                    </div>
+                    <ul class="space-y-3 text-gray-700 dark:text-gray-200 font-medium z-10 relative transition-colors">
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-fear"></span> Mira Y.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-fear"></span> Nino W.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-fear"></span> Oki J.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-fear"></span> Putri L.</li>
+                    </ul>
+                </div>
+
+                <!-- JUMAT - Kuning Ceria (Joy) -->
+                <div class="bg-joy/10 dark:bg-joy/20 border-2 border-joy rounded-3xl p-6 card-hover relative overflow-hidden group md:col-span-2 lg:col-span-1 md:mx-auto md:w-full max-w-sm lg:max-w-none transition-colors">
+                     <div class="absolute top-0 right-0 w-24 h-24 bg-joy opacity-20 dark:opacity-30 rounded-bl-full -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                    <div class="flex items-center gap-3 mb-4 border-b-2 border-joy/50 pb-3">
+                        <span class="text-3xl">✨</span>
+                        <h3 class="text-xl font-bold text-dark dark:text-white transition-colors">Jumat</h3>
+                    </div>
+                    <ul class="space-y-3 text-gray-700 dark:text-gray-200 font-medium z-10 relative transition-colors">
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Qila H.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Reza V.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Sinta M.</li>
+                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Tio B.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark dark:bg-black text-white py-8 text-center border-t-4 border-joy transition-colors duration-300">
+        <p class="text-sm opacity-80">&copy; 2026 Kelas Kita. Dibuat dengan 💛 (Joy) dan semangat kebersamaan.</p>
+    </footer>
+
+    <script>
+        // --- LOGIKA JAM & HARI (LIVE CLOCK) ---
+        function updateClock() {
+            const now = new Date();
+            const hariArray = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const hari = hariArray[now.getDay()];
+            const jam = String(now.getHours()).padStart(2, '0');
+            const menit = String(now.getMinutes()).padStart(2, '0');
+            const detik = String(now.getSeconds()).padStart(2, '0');
+            
+            const clockElement = document.getElementById('live-clock');
+            if (clockElement) {
+                clockElement.textContent = `${hari}, ${jam}:${menit}:${detik}`;
+            }
+        }
+        
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // --- LOGIKA DARK/LIGHT MODE TOGGLE ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const iconMoon = document.getElementById('icon-moon');
+        const iconSun = document.getElementById('icon-sun');
+        const htmlElement = document.documentElement;
+
+        function updateIcons(isDark) {
+            if (isDark) {
+                iconMoon.classList.add('hidden');
+                iconSun.classList.remove('hidden');
+            } else {
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+            }
+        }
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+            updateIcons(true);
+        } else {
+            htmlElement.classList.remove('dark');
+            updateIcons(false);
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            htmlElement.classList.toggle('dark');
+            const isDarkModeActive = htmlElement.classList.contains('dark');
+            updateIcons(isDarkModeActive);
+            localStorage.setItem('color-theme', isDarkModeActive ? 'dark' : 'light');
+        });
+
+        // JavaScript untuk efek "Scroll Reveal" agar website terasa lebih hidup (Interactive)
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+
+            // Pengaturan IntersectionObserver
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Animasi muncul ketika 15% elemen terlihat
+            };
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Menambahkan class 'active' untuk memulai animasi CSS
+                        entry.target.classList.add('active');
+                        // Opsional: Stop observing setelah muncul agar tidak berulang terus-menerus
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            // Terapkan observer pada semua elemen dengan class 'reveal'
+            reveals.forEach(reveal => {
+                revealObserver.observe(reveal);
+            });
+        });
+    </script>
+</body>
+</html>
